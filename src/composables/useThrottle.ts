@@ -1,6 +1,4 @@
-import { ref } from 'vue';
-
-export function useThrottle<T extends (...args: unknown[]) => void>(fn: T, delay: number) {
+export function useThrottle<T extends (...args: never[]) => void>(fn: T, delay: number): (...args: Parameters<T>) => void {
   let last = 0;
   return (...args: Parameters<T>) => {
     const now = Date.now();
@@ -11,16 +9,17 @@ export function useThrottle<T extends (...args: unknown[]) => void>(fn: T, delay
   };
 }
 
-export function useDebounce<T>(value: T, delay = 300) {
-  const debounced = ref<T>(value);
+export function useDebounce<T>(initialValue: T, delay = 300) {
   let timer: ReturnType<typeof setTimeout>;
-  
-  function update(newVal: T) {
+  let _val = initialValue;
+
+  function update(newVal: T, cb: (v: T) => void) {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      debounced.value = newVal as T;
+      _val = newVal;
+      cb(_val);
     }, delay);
   }
 
-  return { debounced, update };
+  return { update };
 }

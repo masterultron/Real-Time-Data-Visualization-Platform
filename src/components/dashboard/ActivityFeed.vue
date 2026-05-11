@@ -89,7 +89,7 @@ const severities: Severity[] = ['critical','warning','success','info'];
 const activeFilters = ref<Severity[]>([]);
 const searchQuery = ref('');
 const searchOpen = ref(false);
-const feedEl = ref<HTMLElement>();
+
 
 function toggleFilter(sev: Severity) {
   const idx = activeFilters.value.indexOf(sev);
