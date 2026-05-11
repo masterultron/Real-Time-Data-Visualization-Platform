@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+// import { computed } from 'vue';
 import type { ChartDataset } from '../types';
 
 const COLORS = {
@@ -69,8 +69,8 @@ export function useChartOptions() {
             type: 'linear',
             x: 0, y: 0, x2: 0, y2: 1,
             colorStops: [
-              { offset: 0,   color: datasets[i]?.color + '55' ?? '#16b37455' },
-              { offset: 1,   color: datasets[i]?.color + '05' ?? '#16b37405' },
+              { offset: 0, color: (datasets[i]?.color ?? '#16b374') + '55' },
+              { offset: 1, color: (datasets[i]?.color ?? '#16b374') + '05' },
             ],
           },
         },

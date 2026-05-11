@@ -9,16 +9,16 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        manualChunks: {
-          echarts: ['echarts', 'vue-echarts'],
-          vendor:  ['vue', 'pinia', '@vueuse/core'],
-          utils:   ['date-fns', 'uuid'],
+        manualChunks(id: string) {
+          if (id.includes('echarts') || id.includes('vue-echarts')) return 'echarts';
+          if (id.includes('date-fns') || id.includes('uuid')) return 'utils';
+          if (id.includes('node_modules')) return 'vendor';
         },
       },
     },
-    chunkSizeWarningLimit: 1000,
   },
   optimizeDeps: {
     include: ['echarts', 'vue-echarts'],

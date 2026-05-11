@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed, shallowRef } from 'vue';
 import type {
   SystemMetric, ActivityEvent, StreamPayload,
-  DashboardState, TimeRange, ChartType, MetricPoint,
+  TimeRange, ChartType, MetricPoint,
 } from '../types';
 
 const MAX_HISTORY = 300; // max data points kept in memory
