@@ -32,48 +32,60 @@
       </section>
 
       <!-- Main Charts -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Line / Bar / Area chart (toggleable) -->
-        <div class="glass-card rounded-xl p-4 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">CPU & Memory</p>
-            <span class="text-xs font-mono text-slate-600">{{ store.timeRange }}</span>
-          </div>
-          <div class="h-56">
-            <component
-              :is="currentChartComponent"
-              :labels="store.chartLabels"
-              :datasets="cpuMemDatasets"
-            />
-          </div>
-        </div>
+<section v-if="hasData" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <!-- Line / Bar / Area chart (toggleable) -->
+  <div class="glass-card rounded-xl p-4 flex flex-col gap-2">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">CPU & Memory</p>
+      <span class="text-xs font-mono text-slate-600">{{ store.timeRange }}</span>
+    </div>
+    <div class="h-40 sm:h-56">
+      <component
+        :is="currentChartComponent"
+        :labels="store.chartLabels"
+        :datasets="cpuMemDatasets"
+      />
+    </div>
+  </div>
 
-        <!-- Area chart — Network / Requests -->
-        <div class="glass-card rounded-xl p-4 flex flex-col gap-2">
-          <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">Network & Requests</p>
-          <div class="h-56">
-            <AreaChart :labels="store.chartLabels" :datasets="networkDatasets" />
-          </div>
-        </div>
+  <!-- Area chart — Network / Requests -->
+  <div class="glass-card rounded-xl p-4 flex flex-col gap-2">
+    <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">Network & Requests</p>
+    <div class="h-40 sm:h-56">
+      <AreaChart :labels="store.chartLabels" :datasets="networkDatasets" />
+    </div>
+  </div>
 
-        <!-- Bar chart — Errors & Latency -->
-        <div class="glass-card rounded-xl p-4 flex flex-col gap-2">
-          <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">Error Rate & Latency</p>
-          <div class="h-56">
-            <BarChart :labels="store.chartLabels" :datasets="errorDatasets" />
-          </div>
-        </div>
+  <!-- Bar chart — Errors & Latency -->
+  <div class="glass-card rounded-xl p-4 flex flex-col gap-2">
+    <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">Error Rate & Latency</p>
+    <div class="h-40 sm:h-56">
+      <BarChart :labels="store.chartLabels" :datasets="errorDatasets" />
+    </div>
+  </div>
 
-        <!-- Gauge panel -->
-        <div class="glass-card rounded-xl p-4">
-          <p class="text-xs font-mono text-slate-500 uppercase tracking-widest mb-2">Live Gauges</p>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="h-32" v-for="g in gauges" :key="g.name">
-              <GaugeChart :value="g.value" :name="g.name" :color="g.color" />
-            </div>
-          </div>
-        </div>
-      </section>
+  <!-- Gauge panel -->
+  <div class="glass-card rounded-xl p-4">
+    <p class="text-xs font-mono text-slate-500 uppercase tracking-widest mb-2">Live Gauges</p>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="h-32" v-for="g in gauges" :key="g.name">
+        <GaugeChart :value="g.value" :name="g.name" :color="g.color" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skeleton shown before first data arrives -->
+<section v-else class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <div
+    v-for="i in 4"
+    :key="i"
+    class="glass-card rounded-xl p-4 flex flex-col gap-3"
+  >
+    <SkeletonLoader class="h-4 w-32" />
+    <SkeletonLoader class="h-40 sm:h-56 w-full" />
+  </div>
+</section>
 
       <!-- Activity Feed -->
       <section>
@@ -100,6 +112,7 @@ import { useDashboardStore } from './stores';
 import { useDataStream } from './composables/useDataStream';
 import { useChartOptions } from './composables/useChartOptions';
 import type { ChartDataset } from './types';
+import SkeletonLoader from './components/ui/SkeletonLoader.vue';
 
 // Components
 import ConnectionBanner from './components/ui/ConnectionBanner.vue';
@@ -113,6 +126,7 @@ import AreaChart        from './components/charts/AreaChart.vue';
 import GaugeChart       from './components/charts/GaugeChart.vue';
 
 const store = useDashboardStore();
+const hasData = computed(() => store.metrics.cpu.history.length > 0);
 const dataStream = useDataStream();
 const { COLORS } = useChartOptions();
 
