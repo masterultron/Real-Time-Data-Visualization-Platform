@@ -73,14 +73,36 @@
   </div>
 </template>
 
+<!-- Dataset toggles -->
+<div class="w-full flex flex-wrap gap-2 pt-2 border-t border-surface-600/40 mt-1">
+  <span class="text-xs font-mono text-slate-600 self-center">Datasets:</span>
+  <button
+    v-for="ds in datasets"
+    :key="ds.key"
+    @click="emit('toggleDataset', ds.key)"
+    :class="[
+      'flex items-center gap-1.5 text-xs font-mono px-2 py-0.5 rounded border transition-colors',
+      ds.active
+        ? 'border-opacity-60 bg-opacity-20'
+        : 'border-surface-500 text-slate-600 bg-transparent opacity-50'
+    ]"
+    :style="ds.active ? { borderColor: ds.color, color: ds.color, backgroundColor: ds.color + '18' } : {}"
+  >
+    <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: ds.active ? ds.color : '#475569' }" />
+    {{ ds.label }}
+  </button>
+</div>
+
 <script setup lang="ts">
 import type { TimeRange, ChartType } from '../../types';
+import { ref, computed, onMounted } from 'vue';
 
 defineProps<{
   isStreaming: boolean;
   currentRange: TimeRange;
   currentChartType: ChartType;
   streamInterval: number;
+  datasets: { key: string; label: string; color: string; active: boolean }[];
 }>();
 
 const emit = defineEmits<{
@@ -89,6 +111,7 @@ const emit = defineEmits<{
   setChartType: [type: ChartType];
   setInterval: [ms: number];
   clearHistory: [];
+  toggleDataset: [key: string];
 }>();
 
 const timeRanges: { label: string; value: TimeRange }[] = [
@@ -103,4 +126,24 @@ const chartTypes: { label: string; value: ChartType }[] = [
   { label: '▐  Bar',   value: 'bar'   },
   { label: '⬡  Area',  value: 'area'  },
 ];
+
+// Dataset visibility state
+const datasetVisibility = ref<Record<string, boolean>>({
+  cpu: true, memory: true, network: true,
+  requests: true, errorRate: true, latency: true,
+});
+
+const datasetList = computed(() => [
+  { key: 'cpu',       label: 'CPU',      color: COLORS.cpu,      active: datasetVisibility.value.cpu },
+  { key: 'memory',    label: 'Memory',   color: COLORS.memory,   active: datasetVisibility.value.memory },
+  { key: 'network',   label: 'Network',  color: COLORS.network,  active: datasetVisibility.value.network },
+  { key: 'requests',  label: 'Requests', color: COLORS.requests, active: datasetVisibility.value.requests },
+  { key: 'errorRate', label: 'Errors',   color: COLORS.errors,   active: datasetVisibility.value.errorRate },
+  { key: 'latency',   label: 'Latency',  color: COLORS.latency,  active: datasetVisibility.value.latency },
+]);
+
+function handleToggleDataset(key: string) {
+  datasetVisibility.value[key] = !datasetVisibility.value[key];
+}
+
 </script>

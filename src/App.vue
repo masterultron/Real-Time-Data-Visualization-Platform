@@ -153,18 +153,17 @@ const cpuMemDatasets = computed((): ChartDataset[] => {
       name: 'CPU',
       data: store.metrics.cpu.history.slice(-pts).map(p => parseFloat(p.value.toFixed(2))),
       color: COLORS.cpu,
-      visible: true,
+      visible: datasetVisibility.value.cpu,
     },
     {
       name: 'Memory',
       data: store.metrics.memory.history.slice(-pts).map(p => parseFloat(p.value.toFixed(2))),
       color: COLORS.memory,
-      visible: true,
+      visible: datasetVisibility.value.memory,
     },
   ];
 });
 
-// Network + Requests area datasets
 const networkDatasets = computed((): ChartDataset[] => {
   const pts = store.visiblePoints;
   return [
@@ -172,18 +171,17 @@ const networkDatasets = computed((): ChartDataset[] => {
       name: 'Network MB/s',
       data: store.metrics.network.history.slice(-pts).map(p => parseFloat(p.value.toFixed(2))),
       color: COLORS.network,
-      visible: true,
+      visible: datasetVisibility.value.network,
     },
     {
       name: 'Requests/sec ÷10',
       data: store.metrics.requests.history.slice(-pts).map(p => parseFloat((p.value / 10).toFixed(1))),
       color: COLORS.requests,
-      visible: true,
+      visible: datasetVisibility.value.requests,
     },
   ];
 });
 
-// Error rate + Latency bar datasets
 const errorDatasets = computed((): ChartDataset[] => {
   const pts = store.visiblePoints;
   return [
@@ -191,13 +189,13 @@ const errorDatasets = computed((): ChartDataset[] => {
       name: 'Error Rate %',
       data: store.metrics.errorRate.history.slice(-pts).map(p => parseFloat(p.value.toFixed(2))),
       color: COLORS.errors,
-      visible: true,
+      visible: datasetVisibility.value.errorRate,
     },
     {
       name: 'Latency ÷10 ms',
       data: store.metrics.latency.history.slice(-pts).map(p => parseFloat((p.value / 10).toFixed(1))),
       color: COLORS.latency,
-      visible: true,
+      visible: datasetVisibility.value.latency,
     },
   ];
 });
