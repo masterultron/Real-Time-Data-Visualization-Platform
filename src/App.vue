@@ -23,7 +23,7 @@
       />
 
       <!-- Metric Cards Grid -->
-      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
         <MetricCard
           v-for="metric in primaryMetrics"
           :key="metric.id"
